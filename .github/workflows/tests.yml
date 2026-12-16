@@ -1,0 +1,37 @@
+name: VLESS installer
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check syntax, arguments, QR generation and live Xray lifecycle
+        run: |
+          bash -n install.sh
+          bash -s -- node.example.com --dry-run < install.sh
+          curl -qfsSL --retry 2 --max-time 180 https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-64.zip -o "$RUNNER_TEMP/core.zip"
+          XRAY_ZIP="$RUNNER_TEMP/core.zip" /usr/bin/python3 tests/test_installer.py
+      - name: Test the real systemd service on a disposable VM
+        run: |
+          set -euo pipefail
+          sudo bash -s -- node.example.com --core-zip "$RUNNER_TEMP/core.zip" < install.sh >/dev/null
+          trap 'sudo /usr/local/sbin/vless uninstall --yes' EXIT
+          sudo systemctl is-enabled vless.service
+          sudo systemctl is-active vless.service
+          sudo /usr/local/sbin/vless check
+          sudo /usr/local/sbin/vless add-user >/dev/null
+          sudo /usr/local/sbin/vless --port 443 >/dev/null
+          sudo /usr/local/sbin/vless check
+          sudo /usr/local/sbin/vless reinstall --yes >/dev/null
+          sudo /usr/local/sbin/vless links >/dev/null
+          sudo test -s /etc/vless/vless-2.png
+          sudo /usr/local/sbin/vless uninstall --yes
+          trap - EXIT
+          ! systemctl is-active --quiet vless.service
+          sudo test ! -e /etc/vless/config.json
+          sudo test ! -e /usr/local/lib/vless-installer/xray
