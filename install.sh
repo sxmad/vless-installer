@@ -48,7 +48,7 @@ UNIT = Path("/etc/systemd/system/vless.service")
 LOOP = "127.0.0.1"
 TEST_IP = "192.0.2.1"
 FLOW = "xtls-rprx-vision"
-DEFAULT_PORT = 8443
+DEFAULT_PORT = 443
 SERVICE = """# Managed by sxmad/vless-installer
 [Unit]
 Description=VLESS REALITY Vision
@@ -564,7 +564,7 @@ def parse(argv):
     actions = ("install", "reinstall", "set-port", "check", "links", "passwords",
                "add-user", "remove-user", "apply", "uninstall")
     parser = argparse.ArgumentParser(prog="vless", allow_abbrev=False,
-        description="VLESS + REALITY + Vision. Default TCP 8443. No email or ACME.",
+        description=f"VLESS + REALITY + Vision. Default TCP {DEFAULT_PORT}. No email or ACME.",
         usage="vless [install] HOST [--port PORT] [--add-uuid UUID,...]\n"
               "       vless [--port PORT] | check | links | apply | add-user [--add-uuid UUID,...]\n"
               "       vless remove-user UUID | reinstall [HOST] --yes | uninstall --yes")
@@ -602,8 +602,11 @@ def parse(argv):
 def main(argv):
     args = parse(argv)
     if args.dry_run:
-        print(f"{args.action} vless: {CONFIG} host={args.host or '(saved)'} "
-              f"TCP {args.port or '(saved or 8443)'}")
+        # Do not label an existing or restored listener with the fresh-install default.
+        port = args.port
+        if port is None and args.action in ("install", "reinstall") and not args.restore and not DIR.exists():
+            port = DEFAULT_PORT
+        print(f"{args.action} vless: {CONFIG} host={args.host or '(saved)'} TCP {port or '(saved)'}")
         return
     require(os.geteuid() == 0, "Run with sudo or as root.")
     require(Path("/run/systemd/system").exists(), "Requires a systemd host.")

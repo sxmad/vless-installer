@@ -6,7 +6,7 @@
 
 ## 一键安装
 
-把 `proxy.example.com` 换成指向 VM 的域名（A 记录）或公网 IPv4。在 GCP 和主机防火墙放行 **TCP 8443**。
+把 `proxy.example.com` 换成指向 VM 的域名（A 记录）或公网 IPv4。首次安装默认使用 **TCP 443**。请确认端口空闲，GCP 和主机防火墙已放行该端口。
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/sxmad/vless-installer/main/install.sh | sudo bash -s -- proxy.example.com
@@ -14,7 +14,7 @@ curl -fsSL https://raw.githubusercontent.com/sxmad/vless-installer/main/install.
 
 安装成功后用小火箭扫描二维码或复制 `vless://` 链接。终端太窄时可用 `/etc/vless/vless-1.png`。链接汇总在 `/etc/vless/links.txt`。每个用户单独一张码。
 
-- 只装 VLESS 且 TCP 443 空闲，可在命令末尾加 `--port 443`。默认 TCP 8443 与 Trojan TCP 443、HY2 UDP 443/8443 可共存。
+- 如果 Trojan 或网站已占用 TCP 443，在命令末尾加 `--port 8443` 并放行 TCP 8443。HY2 的 UDP 443 可与 TCP 443 共存。已有安装和迁移恢复默认沿用原端口。
 - 首次安装自动生成 UUID。加 `--add-uuid "旧UUID1,旧UUID2"` 可同时导入旧用户。VLESS 不使用六位密码。命令参数可能进入历史记录。
 - REALITY 的 TLS 目标在本机，证书由 Xray 本地生成。不需要邮箱、TCP 80 或外部网站。浏览器直接访问不会显示受信任的网页。自检通过后仍需从手机验证公网连通性。
 

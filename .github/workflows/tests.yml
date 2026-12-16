@@ -23,11 +23,13 @@ jobs:
           trap 'sudo /usr/local/sbin/vless uninstall --yes' EXIT
           sudo systemctl is-enabled vless.service
           sudo systemctl is-active vless.service
-          sudo /usr/local/sbin/vless check
+          sudo /usr/local/sbin/vless check | grep -F 'TCP 443 user'
           sudo /usr/local/sbin/vless add-user >/dev/null
-          sudo /usr/local/sbin/vless --port 443 >/dev/null
-          sudo /usr/local/sbin/vless check
+          sudo /usr/local/sbin/vless --port 8443 >/dev/null
           sudo /usr/local/sbin/vless reinstall --yes >/dev/null
+          sudo /usr/local/sbin/vless check | grep -F 'TCP 8443 user'
+          sudo /usr/local/sbin/vless --port 443 >/dev/null
+          sudo /usr/local/sbin/vless check | grep -F 'TCP 443 user'
           sudo /usr/local/sbin/vless links >/dev/null
           sudo test -s /etc/vless/vless-2.png
           sudo /usr/local/sbin/vless uninstall --yes

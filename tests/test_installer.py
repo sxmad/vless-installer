@@ -68,8 +68,21 @@ class Tests(unittest.TestCase):
                      ['-bad.example.com'], ['a/b.example.com'], ['256.0.0.1'], ['links', '--port', '443']]:
             with self.assertRaises((ValueError, SystemExit)), contextlib.redirect_stderr(io.StringIO()):
                 self.app['parse'](args)
-        self.assertEqual(self.app['DEFAULT_PORT'], 8443)
         self.assertEqual(self.app['sni']({'host': '192.0.2.2'}), 'node.invalid')
+
+    def test_port_defaults_and_preview(self):
+        self.assertEqual(self.app['DEFAULT_PORT'], 443)
+        def preview(*args):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.app['main'](['node.example.com', '--dry-run', *args])
+            return output.getvalue().strip()
+        self.assertTrue(preview().endswith('TCP 443'))
+        self.assertTrue(preview('--port', '8443').endswith('TCP 8443'))
+        self.assertTrue(preview('--restore', 'config.json').endswith('TCP (saved)'))
+        self.app['DIR'].mkdir(parents=True)
+        self.assertTrue(preview().endswith('TCP (saved)'))
+        self.assertTrue(preview('--port', '443').endswith('TCP 443'))
 
     def test_corrupt_download_and_foreign_files(self):
         bad = self.tmp / 'invalid.zip'
