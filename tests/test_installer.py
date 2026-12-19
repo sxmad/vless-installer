@@ -94,8 +94,16 @@ class Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Unmanaged'):
             self.app['installed']()
 
+    def test_link_labels_use_only_the_configured_host(self):
+        longest = ".".join(["a" * 63] * 3 + ["b" * 61])
+        for host in ("hk0.mofatizi.com", "192.0.2.10", longest):
+            cfg = dict(host=host, port=65535, public_key="a" * 43, short_id="b" * 16)
+            uri = self.app["node_link"](cfg, str(uuid.uuid4()))
+            self.assertEqual(urlparse(uri).fragment, host)
+            self.assertTrue(self.app["qr_matrix"](uri))
+
     def test_qr_versions(self):
-        for size, width in [(271, 65), (272, 73), (368, 85), (521, 105)]:
+        for size, width in [(271, 65), (272, 73), (368, 85), (521, 105), (859, 113)]:
             grid = self.app['qr_matrix']('x' * size)
             self.assertEqual(len(grid), width)
             self.assertNotIn(None, [x for line in grid for x in line])
@@ -112,7 +120,9 @@ class Tests(unittest.TestCase):
         first_pid = self.proc.pid
         self.assertEqual(self.call('node.example.com'), original)
         self.assertEqual(self.proc.pid, first_pid)
-        link = (app['DIR'] / 'links.txt').read_text().splitlines()[1]
+        links = (app['DIR'] / 'links.txt').read_text().splitlines()
+        self.assertEqual([urlparse(uri).fragment for uri in links], [original['host']] * 2)
+        link = links[1]
         self.assertEqual(urlparse(link).username, user)
         self.assertEqual(int(p), urlparse(link).port)
         params = parse_qs(urlparse(link).query)

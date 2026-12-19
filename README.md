@@ -12,7 +12,7 @@ Replace `proxy.example.com` with a DNS name pointing to the VM (A record) or its
 curl -fsSL https://raw.githubusercontent.com/sxmad/vless-installer/main/install.sh | sudo bash -s -- proxy.example.com
 ```
 
-Scan the QR in Shadowrocket or import the `vless://` link. A narrow terminal may only show the link. Find one PNG per user in `/etc/vless/vless-1.png`, `vless-2.png`, etc. All links are in `/etc/vless/links.txt`.
+Scan the QR in Shadowrocket or import the `vless://` link. A narrow terminal may only show the link. Find one PNG per user in `/etc/vless/vless-1.png`, `vless-2.png`, etc. All links are in `/etc/vless/links.txt`. Links and QR codes use only the configured hostname or IPv4 address as the node label.
 
 - If Trojan or a website already uses TCP 443, append `--port 8443` and allow TCP 8443. HY2 can use UDP 443 alongside TCP 443. Existing and restored installations keep their saved port by default.
 - A fresh install generates a UUID. Append `--add-uuid "UUID1,UUID2"` to also import existing users. VLESS uses UUIDs. Arguments may appear in shell history.

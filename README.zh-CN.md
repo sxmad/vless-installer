@@ -12,7 +12,7 @@
 curl -fsSL https://raw.githubusercontent.com/sxmad/vless-installer/main/install.sh | sudo bash -s -- proxy.example.com
 ```
 
-安装成功后用小火箭扫描二维码或复制 `vless://` 链接。终端太窄时可用 `/etc/vless/vless-1.png`。链接汇总在 `/etc/vless/links.txt`。每个用户单独一张码。
+安装成功后用小火箭扫描二维码或复制 `vless://` 链接。终端太窄时可用 `/etc/vless/vless-1.png`。链接汇总在 `/etc/vless/links.txt`。每个用户单独一张码。节点备注只用绑定域名（如 `hk0.mofatizi.com`），直接用 IPv4 安装时显示该 IP。
 
 - 如果 Trojan 或网站已占用 TCP 443，在命令末尾加 `--port 8443` 并放行 TCP 8443。HY2 的 UDP 443 可与 TCP 443 共存。已有安装和迁移恢复默认沿用原端口。
 - 首次安装自动生成 UUID。加 `--add-uuid "旧UUID1,旧UUID2"` 可同时导入旧用户。VLESS 不使用六位密码。命令参数可能进入历史记录。

@@ -198,10 +198,10 @@ def server_config(cfg):
     }
 
 
-def node_link(cfg, uid, index):
+def node_link(cfg, uid):
     params = {"encryption": "none", "security": "reality", "type": "tcp", "flow": FLOW,
               "sni": sni(cfg), "fp": "chrome", "pbk": cfg["public_key"], "sid": cfg["short_id"]}
-    return f"vless://{uid}@{cfg['host']}:{cfg['port']}?{urlencode(params)}#vless-{index}"
+    return f"vless://{uid}@{cfg['host']}:{cfg['port']}?{urlencode(params)}#{cfg['host']}"
 
 
 def client_config(cfg, uid, port):
@@ -258,7 +258,7 @@ def verify(cfg, server):
 
 
 # Byte-mode QR, level L, mask 0. The selected versions cover the full URI
-# length range including a 253-byte hostname in both authority and SNI.
+# length range including a 253-byte hostname in the authority, SNI and label.
 def codewords(data, capacity, blocks, ecc):
     payload = bytearray(((4 << (8 * len(data) + 20)) | (len(data) << (8 * len(data) + 4))
                          | (int.from_bytes(data, "big") << 4)).to_bytes(len(data) + 3, "big"))
@@ -296,7 +296,8 @@ def codewords(data, capacity, blocks, ecc):
 def qr_matrix(link):
     data = link.encode("ascii")
     specs = [(10, 274, 4, 18, [6, 28, 50]), (12, 370, 4, 24, [6, 32, 58]),
-             (15, 523, 6, 22, [6, 26, 48, 70]), (20, 861, 8, 28, [6, 34, 62, 90])]
+             (15, 523, 6, 22, [6, 26, 48, 70]), (20, 861, 8, 28, [6, 34, 62, 90]),
+             (22, 1006, 9, 28, [6, 26, 50, 74, 98])]
     version, capacity, blocks, ecc, centers = next(v for v in specs if len(data) + 3 <= v[1])
     words = codewords(data, capacity, blocks, ecc)
     n = 17 + 4 * version
@@ -372,7 +373,7 @@ def export(cfg):
     links = []
     print(f"Config: {CONFIG}   Links: {DIR / 'links.txt'}")
     for i, uid in enumerate(cfg["users"], 1):
-        link = node_link(cfg, uid, i)
+        link = node_link(cfg, uid)
         grid = qr_matrix(link)
         path = DIR / f"vless-{i}.png"
         atomic(path, png(grid))
